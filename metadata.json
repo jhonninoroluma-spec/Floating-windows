@@ -1,0 +1,6 @@
+{
+  "name": "Float Hub",
+  "description": "Floating bubble launcher and freeform multi-window manager for real installed Android applications.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

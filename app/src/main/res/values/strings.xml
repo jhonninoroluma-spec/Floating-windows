@@ -1,0 +1,48 @@
+<resources>
+    <string name="app_name">Float Hub</string>
+
+    <!-- Navigation -->
+    <string name="nav_hub">Hub</string>
+    <string name="nav_library">Library</string>
+    <string name="nav_windows">Windows</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Overlay Notification -->
+    <string name="overlay_channel_name">Floating Bubbles Service</string>
+    <string name="overlay_channel_description">Keeps your selected floating app bubbles active over other applications.</string>
+    <string name="overlay_notification_title">Float Hub Overlay Active</string>
+    <string name="overlay_notification_text">Tap to manage floating app bubbles and active windows.</string>
+    <string name="overlay_notification_stop">Stop</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_floathub_logo">Float Hub logo</string>
+    <string name="cd_hero_background">Abstract floating glass panes workspace background</string>
+    <string name="cd_app_icon">Icon for %1$s</string>
+    <string name="cd_add_apps">Add applications</string>
+    <string name="cd_favorite_toggle">Toggle favorite for %1$s</string>
+    <string name="cd_bubble_toggle">Toggle floating bubble for %1$s</string>
+    <string name="cd_remove_app">Remove %1$s from Float Hub</string>
+    <string name="cd_minimize_window">Minimize floating window</string>
+    <string name="cd_maximize_window">Maximize window</string>
+    <string name="cd_close_window">Close floating window control</string>
+    <string name="cd_drag_handle">Drag floating panel</string>
+    <string name="cd_clear_search">Clear search query</string>
+
+    <!-- Launch & Status -->
+    <string name="action_start_bubbles">Start Bubbles</string>
+    <string name="action_stop_bubbles">Stop Bubbles</string>
+    <string name="action_add_apps">Add Apps</string>
+    <string name="action_grant">Grant</string>
+    <string name="action_open_settings">Open Settings</string>
+    <string name="action_open_dev_options">Developer Options</string>
+
+    <!-- Permissions -->
+    <string name="perm_overlay_title">Display Over Other Apps</string>
+    <string name="perm_overlay_reason">Required so each selected app can appear as a real draggable floating bubble above other apps like Chrome.</string>
+    <string name="perm_notifications_title">Notifications</string>
+    <string name="perm_notifications_reason">Required on Android 13+ to show the ongoing foreground service notification while bubbles remain active.</string>
+    <string name="perm_visibility_title">Package Visibility (&lt;queries&gt;)</string>
+    <string name="perm_visibility_reason">Uses standard Android launcher intent queries (no broad QUERY_ALL_PACKAGES permission) to list installed launchable apps and their original icons.</string>
+    <string name="perm_freeform_title">Freeform Windows (OS Setting)</string>
+    <string name="perm_freeform_reason">Android controls whether arbitrary third-party apps can launch in resizable floating windows. Enable freeform windows in Developer Options if your device supports it.</string>
+</resources>
