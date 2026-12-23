@@ -44,14 +44,11 @@ import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -74,6 +71,7 @@ import com.example.data.local.FloatingAppEntity
 import com.example.data.system.DeviceCapabilities
 import com.example.ui.components.RealAppIcon
 import com.example.ui.components.StatusPill
+import com.example.ui.components.liquidGlass
 import com.example.ui.theme.LocalFloatHubColors
 import com.example.window.WindowSession
 
@@ -109,7 +107,7 @@ fun HubScreen(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // Brand Hero Banner
+        // Liquid Glass Brand Hero HUD
         item(span = { GridItemSpan(maxLineSpan) }) {
             HeroCommandCard(
                 capabilities = capabilities,
@@ -122,57 +120,52 @@ fun HubScreen(
             )
         }
 
-        // Permission / Freeform warning strip if overlay permission is missing
         if (!capabilities.canDrawOverlays) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Card(
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .testTag("overlay_permission_banner"),
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = sem.warningContainer,
-                    ),
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.WarningAmber,
-                            contentDescription = null,
-                            tint = sem.warning,
-                            modifier = Modifier.size(26.dp),
+                        .liquidGlass(
+                            shape = RoundedCornerShape(20.dp),
+                            accentTint = sem.warning,
+                            elevated = true,
                         )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "Overlay Permission Required",
-                                style = MaterialTheme.typography.titleSmall,
-                                color = sem.warning,
-                                fontWeight = FontWeight.SemiBold,
-                            )
-                            Text(
-                                text = "Grant Display Over Other Apps to show floating app bubbles above Chrome and other apps.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(8.dp))
-                        FilledTonalButton(
-                            onClick = onOpenOverlaySettings,
-                            modifier = Modifier.testTag("grant_overlay_button"),
-                        ) {
-                            Text(stringResource(R.string.action_grant))
-                        }
+                        .padding(14.dp)
+                        .testTag("overlay_permission_banner"),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.WarningAmber,
+                        contentDescription = null,
+                        tint = sem.warning,
+                        modifier = Modifier.size(26.dp),
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Overlay Permission Required",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = sem.warning,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            text = "Grant Display Over Other Apps to float app bubbles over Chrome.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    FilledTonalButton(
+                        onClick = onOpenOverlaySettings,
+                        modifier = Modifier.testTag("grant_overlay_button"),
+                    ) {
+                        Text(stringResource(R.string.action_grant))
                     }
                 }
             }
         }
 
-        // Quick Action Row
+        // Quick HUD Action Glass Pills
         item(span = { GridItemSpan(maxLineSpan) }) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -208,7 +201,7 @@ fun HubScreen(
             }
         }
 
-        // Active Windows Strip
+        // Active Floating Sessions Strip
         item(span = { GridItemSpan(maxLineSpan) }) {
             AnimatedVisibility(
                 visible = activeSessions.isNotEmpty(),
@@ -222,7 +215,7 @@ fun HubScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "Active Sessions",
+                            text = "Active Floating HUD",
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
@@ -231,52 +224,47 @@ fun HubScreen(
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(RoundedCornerShape(10.dp))
                                 .clickable { onNavigateWindows() }
                                 .padding(horizontal = 8.dp, vertical = 6.dp),
                         )
                     }
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(activeSessions, key = { it.packageName }) { session ->
-                            Surface(
-                                shape = RoundedCornerShape(16.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainer,
+                            Row(
                                 modifier = Modifier
-                                    .border(
-                                        1.dp,
-                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
-                                        RoundedCornerShape(16.dp),
+                                    .liquidGlass(
+                                        shape = RoundedCornerShape(18.dp),
+                                        accentTint = MaterialTheme.colorScheme.primary,
+                                        elevated = true,
                                     )
                                     .clickable {
                                         onLaunchOrToggleApp(session.packageName, session.appLabel)
                                     }
+                                    .padding(horizontal = 12.dp, vertical = 10.dp)
                                     .testTag("active_session_${session.packageName}"),
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    RealAppIcon(
-                                        packageName = session.packageName,
-                                        appLabel = session.appLabel,
-                                        iconCache = iconCache,
-                                        size = 32.dp,
-                                        circular = true,
+                                RealAppIcon(
+                                    packageName = session.packageName,
+                                    appLabel = session.appLabel,
+                                    iconCache = iconCache,
+                                    size = 34.dp,
+                                    circular = true,
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Column {
+                                    Text(
+                                        text = session.appLabel,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Column {
-                                        Text(
-                                            text = session.appLabel,
-                                            style = MaterialTheme.typography.titleSmall,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                        Text(
-                                            text = "${session.state.displayLabel} · Tap to minimize",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.primary,
-                                        )
-                                    }
+                                    Text(
+                                        text = "${session.state.displayLabel} · Drag corner to resize",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
                                 }
                             }
                         }
@@ -290,18 +278,18 @@ fun HubScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 6.dp),
+                    .padding(top = 4.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Selected Applications",
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = "Tap any app to open or toggle its real floating window",
+                        text = "Tap bubble to float · Drag to bottom × to remove",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -310,7 +298,7 @@ fun HubScreen(
                     StatusPill(
                         text = "$enabledCount/${preferences.maxActiveBubbles} live",
                         dotColor = if (isOverlayRunning) sem.ready else MaterialTheme.colorScheme.onSurfaceVariant,
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        containerColor = Color.Transparent,
                         contentColor = MaterialTheme.colorScheme.onSurface,
                     )
                 }
@@ -336,58 +324,52 @@ fun HubScreen(
             }
         }
 
-        // Compact Compatibility / Security Footer Strip
+        // Liquid Glass Compatibility Footer Strip
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Surface(
-                shape = RoundedCornerShape(18.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 4.dp, bottom = 12.dp)
-                    .border(
-                        1.dp,
-                        MaterialTheme.colorScheme.outlineVariant,
-                        RoundedCornerShape(18.dp),
+                    .liquidGlass(
+                        shape = RoundedCornerShape(20.dp),
+                        accentTint = if (capabilities.isFreeformLikelyAvailable) sem.ready else sem.warning,
                     )
                     .clickable { onNavigateWindows() }
+                    .padding(14.dp)
                     .testTag("hub_compatibility_footer"),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(
-                    modifier = Modifier.padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        imageVector = if (capabilities.isFreeformLikelyAvailable) {
-                            Icons.Rounded.CheckCircle
-                        } else {
-                            Icons.Outlined.Security
-                        },
-                        contentDescription = null,
-                        tint = if (capabilities.isFreeformLikelyAvailable) sem.ready else sem.warning,
-                        modifier = Modifier.size(22.dp),
+                Icon(
+                    imageVector = if (capabilities.isFreeformLikelyAvailable) {
+                        Icons.Rounded.CheckCircle
+                    } else {
+                        Icons.Outlined.Security
+                    },
+                    contentDescription = null,
+                    tint = if (capabilities.isFreeformLikelyAvailable) sem.ready else sem.warning,
+                    modifier = Modifier.size(22.dp),
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Android ${capabilities.androidVersion} (API ${capabilities.sdkInt}) · ${capabilities.manufacturer} ${capabilities.model}",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Android ${capabilities.androidVersion} (API ${capabilities.sdkInt}) · ${capabilities.manufacturer} ${capabilities.model}",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = capabilities.launchStrategySummary,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Icon(
-                        imageVector = Icons.Outlined.OpenInNew,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp),
+                    Text(
+                        text = capabilities.launchStrategySummary,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                Icon(
+                    imageVector = Icons.Outlined.OpenInNew,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp),
+                )
             }
         }
     }
@@ -407,11 +389,11 @@ private fun HeroCommandCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(26.dp))
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
-                shape = RoundedCornerShape(26.dp),
+            .liquidGlass(
+                shape = RoundedCornerShape(28.dp),
+                accentTint = Color(0xFF38BDF8),
+                elevated = true,
+                borderWidth = 1.2.dp,
             ),
     ) {
         Image(
@@ -420,18 +402,18 @@ private fun HeroCommandCard(
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(214.dp),
+                .height(218.dp),
         )
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(214.dp)
+                .height(218.dp)
                 .background(
-                    Brush.horizontalGradient(
+                    Brush.linearGradient(
                         colors = listOf(
-                            Color(0xE8070C16),
-                            Color(0xBF091224),
-                            Color(0x5A0A1428),
+                            Color(0xD9050B16),
+                            Color(0x9C0A1931),
+                            Color(0x450E2646),
                         ),
                     ),
                 ),
@@ -440,7 +422,7 @@ private fun HeroCommandCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(214.dp)
+                .height(218.dp)
                 .padding(18.dp),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -450,24 +432,29 @@ private fun HeroCommandCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Image(
-                        painter = painterResource(id = R.drawable.ic_floathub_logo_1798030294646),
-                        contentDescription = stringResource(R.string.cd_floathub_logo),
+                    Box(
                         modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(12.dp)),
-                        contentScale = ContentScale.Crop,
-                    )
-                    Spacer(modifier = Modifier.width(10.dp))
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(14.dp)),
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_floathub_logo_1798030294646),
+                            contentDescription = stringResource(R.string.cd_floathub_logo),
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop,
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
                     Column {
                         Text(
                             text = "FLOAT HUB",
                             style = MaterialTheme.typography.titleLarge,
-                            color = Color(0xFFEAF2FF),
+                            color = Color(0xFFF0F9FF),
                             fontWeight = FontWeight.Bold,
                         )
                         Text(
-                            text = "REAL APP BUBBLE LAUNCHER",
+                            text = "LIQUID GLASS MULTITASKER",
                             style = MaterialTheme.typography.labelSmall,
                             color = Color(0xFF7DD3FC),
                         )
@@ -475,19 +462,24 @@ private fun HeroCommandCard(
                 }
 
                 StatusPill(
-                    text = if (isOverlayRunning) "Overlay Live" else "Paused",
+                    text = if (isOverlayRunning) "Live" else "Paused",
                     dotColor = if (isOverlayRunning) sem.ready else Color(0xFF94A8C7),
-                    containerColor = Color(0xCC0B1220),
+                    containerColor = Color.Transparent,
                     contentColor = Color(0xFFEAF2FF),
                 )
             }
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color.White.copy(alpha = 0.08f))
+                    .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(16.dp))
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 HeroStat(value = enabledBubblesCount.toString(), label = "Bubbles")
-                HeroStat(value = activeWindowsCount.toString(), label = "Active")
+                HeroStat(value = activeWindowsCount.toString(), label = "Floating")
                 HeroStat(
                     value = if (capabilities.isFreeformLikelyAvailable) "OS OK" else "Fallback",
                     label = "Freeform",
@@ -504,10 +496,14 @@ private fun HeroCommandCard(
                         .weight(1.25f)
                         .height(48.dp)
                         .testTag("toggle_overlay_button"),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (isOverlayRunning) sem.danger else Color(0xFF38BDF8),
-                        contentColor = if (isOverlayRunning) Color.White else Color(0xFF082F49),
+                        containerColor = if (isOverlayRunning) {
+                            Color(0xD9E11D48)
+                        } else {
+                            Color(0xE638BDF8)
+                        },
+                        contentColor = if (isOverlayRunning) Color.White else Color(0xFF042236),
                     ),
                 ) {
                     Icon(
@@ -532,10 +528,10 @@ private fun HeroCommandCard(
                         .weight(1f)
                         .height(48.dp)
                         .testTag("hero_secondary_button"),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = Color(0x880B1220),
-                        contentColor = Color(0xFFEAF2FF),
+                        containerColor = Color.White.copy(alpha = 0.12f),
+                        contentColor = Color(0xFFF0F9FF),
                     ),
                 ) {
                     Icon(
@@ -560,13 +556,13 @@ private fun HeroStat(value: String, label: String) {
         Text(
             text = value,
             style = MaterialTheme.typography.titleLarge,
-            color = Color(0xFFEAF2FF),
+            color = Color(0xFFF0F9FF),
             fontWeight = FontWeight.Bold,
         )
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            color = Color(0xFF94A8C7),
+            color = Color(0xFFBAE6FD),
         )
     }
 }
@@ -579,47 +575,43 @@ private fun QuickShortcutCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
+    Column(
         modifier = modifier
-            .clip(RoundedCornerShape(18.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
-            .clickable { onClick() },
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = RoundedCornerShape(18.dp),
+            .liquidGlass(shape = RoundedCornerShape(20.dp))
+            .clickable { onClick() }
+            .padding(horizontal = 12.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .liquidGlass(
+                    shape = RoundedCornerShape(11.dp),
+                    accentTint = MaterialTheme.colorScheme.primary,
+                ),
+            contentAlignment = Alignment.Center,
         ) {
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(18.dp),
             )
         }
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = subtitle,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -636,106 +628,94 @@ private fun SelectedAppGridCard(
     val sem = LocalFloatHubColors.current
     val isOpen = session?.isOpen == true
 
-    Card(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .border(
-                width = if (isOpen) 1.5.dp else 1.dp,
-                color = if (isOpen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-                shape = RoundedCornerShape(20.dp),
+            .liquidGlass(
+                shape = RoundedCornerShape(22.dp),
+                accentTint = if (isOpen) MaterialTheme.colorScheme.primary else null,
+                elevated = isOpen,
+                borderWidth = if (isOpen) 1.3.dp else 1.dp,
             )
             .clickable { onTapLaunch() }
+            .padding(12.dp)
             .testTag("selected_app_card_${app.packageName}"),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isOpen) {
-                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.28f)
-            } else {
-                MaterialTheme.colorScheme.surfaceContainer
-            },
-        ),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Top,
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top,
-            ) {
-                Box {
-                    RealAppIcon(
-                        packageName = app.packageName,
-                        appLabel = app.appLabel,
-                        iconCache = iconCache,
-                        size = 46.dp,
-                    )
-                    if (app.bubbleEnabled) {
-                        Box(
-                            modifier = Modifier
-                                .size(12.dp)
-                                .align(Alignment.BottomEnd)
-                                .clip(CircleShape)
-                                .background(if (isOpen) MaterialTheme.colorScheme.primary else sem.ready)
-                                .border(2.dp, MaterialTheme.colorScheme.surfaceContainer, CircleShape),
-                        )
-                    }
-                }
-
-                IconButton(
-                    onClick = onToggleFavorite,
-                    modifier = Modifier.testTag("fav_btn_${app.packageName}"),
-                ) {
-                    Icon(
-                        imageVector = if (app.isFavorite) Icons.Rounded.Star else Icons.Outlined.StarOutline,
-                        contentDescription = stringResource(R.string.cd_favorite_toggle, app.appLabel),
-                        tint = if (app.isFavorite) sem.warning else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp),
+            Box {
+                RealAppIcon(
+                    packageName = app.packageName,
+                    appLabel = app.appLabel,
+                    iconCache = iconCache,
+                    size = 46.dp,
+                )
+                if (app.bubbleEnabled) {
+                    Box(
+                        modifier = Modifier
+                            .size(12.dp)
+                            .align(Alignment.BottomEnd)
+                            .clip(CircleShape)
+                            .background(if (isOpen) MaterialTheme.colorScheme.primary else sem.ready)
+                            .border(2.dp, Color(0xCC0B1426), CircleShape),
                     )
                 }
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = app.appLabel,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = session?.state?.displayLabel ?: if (app.bubbleEnabled) "Bubble Ready" else "Bubble Hidden",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (isOpen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+            IconButton(
+                onClick = onToggleFavorite,
+                modifier = Modifier.testTag("fav_btn_${app.packageName}"),
+            ) {
+                Icon(
+                    imageVector = if (app.isFavorite) Icons.Rounded.Star else Icons.Outlined.StarOutline,
+                    contentDescription = stringResource(R.string.cd_favorite_toggle, app.appLabel),
+                    tint = if (app.isFavorite) sem.warning else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
                 )
             }
+        }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = app.appLabel,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = session?.state?.displayLabel ?: if (app.bubbleEnabled) "Bubble Ready" else "Hidden",
+                style = MaterialTheme.typography.labelSmall,
+                color = if (isOpen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Switch(
+                checked = app.bubbleEnabled,
+                onCheckedChange = { onToggleBubble() },
+                modifier = Modifier.testTag("bubble_switch_${app.packageName}"),
+            )
+            IconButton(
+                onClick = onRemove,
+                modifier = Modifier.testTag("remove_btn_${app.packageName}"),
             ) {
-                Switch(
-                    checked = app.bubbleEnabled,
-                    onCheckedChange = { onToggleBubble() },
-                    modifier = Modifier.testTag("bubble_switch_${app.packageName}"),
+                Icon(
+                    imageVector = Icons.Outlined.DeleteOutline,
+                    contentDescription = stringResource(R.string.cd_remove_app, app.appLabel),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(19.dp),
                 )
-                IconButton(
-                    onClick = onRemove,
-                    modifier = Modifier.testTag("remove_btn_${app.packageName}"),
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.DeleteOutline,
-                        contentDescription = stringResource(R.string.cd_remove_app, app.appLabel),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(19.dp),
-                    )
-                }
             }
         }
     }
@@ -746,64 +726,60 @@ private fun EmptyHubCard(
     onAddApps: () -> Unit,
     onOpenCompat: () -> Unit,
 ) {
-    Surface(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(22.dp)),
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+            .liquidGlass(shape = RoundedCornerShape(24.dp), elevated = true)
+            .padding(horizontal = 24.dp, vertical = 28.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Column(
+        Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 28.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+                .size(64.dp)
+                .liquidGlass(
+                    shape = CircleShape,
+                    accentTint = MaterialTheme.colorScheme.primary,
+                    elevated = true,
+                ),
+            contentAlignment = Alignment.Center,
         ) {
-            Box(
+            Icon(
+                imageVector = Icons.Outlined.BubbleChart,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(32.dp),
+            )
+        }
+        Text(
+            text = "Your Floating Dock Is Empty",
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            text = "Pick real installed apps from Library to spawn Liquid Glass bubbles over Chrome or any other app.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Button(
+                onClick = onAddApps,
                 modifier = Modifier
-                    .size(64.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = Alignment.Center,
+                    .height(48.dp)
+                    .testTag("empty_add_apps_button"),
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.BubbleChart,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(32.dp),
-                )
+                Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text("Browse Library")
             }
-            Text(
-                text = "Your Floating Dock Is Empty",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = "Pick real installed apps from the Library to spawn individual draggable floating bubbles over Chrome or any other app.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Button(
-                    onClick = onAddApps,
-                    modifier = Modifier
-                        .height(48.dp)
-                        .testTag("empty_add_apps_button"),
-                ) {
-                    Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Browse Library")
-                }
-                OutlinedButton(
-                    onClick = onOpenCompat,
-                    modifier = Modifier
-                        .height(48.dp)
-                        .testTag("empty_check_compat_button"),
-                ) {
-                    Text("Check Device")
-                }
+            OutlinedButton(
+                onClick = onOpenCompat,
+                modifier = Modifier
+                    .height(48.dp)
+                    .testTag("empty_check_compat_button"),
+            ) {
+                Text("Check Device")
             }
         }
     }

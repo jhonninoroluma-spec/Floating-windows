@@ -55,12 +55,13 @@ fun RealAppIcon(
         }
     }
 
-    val shape = if (circular) CircleShape else RoundedCornerShape(12.dp)
+    val shape = if (circular) CircleShape else RoundedCornerShape(14.dp)
     Box(
         modifier = modifier
             .size(size)
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            .background(Color.White.copy(alpha = 0.08f))
+            .border(1.dp, Color.White.copy(alpha = 0.22f), shape),
         contentAlignment = Alignment.Center,
     ) {
         val loaded = bitmap
@@ -93,9 +94,11 @@ fun StatusPill(
 ) {
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(50))
-            .background(containerColor)
-            .border(1.dp, dotColor.copy(alpha = 0.28f), RoundedCornerShape(50))
+            .liquidGlass(
+                shape = RoundedCornerShape(50),
+                accentTint = dotColor,
+                borderWidth = 0.9.dp,
+            )
             .padding(horizontal = 10.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -11,7 +11,7 @@
     <string name="overlay_channel_name">Floating Bubbles Service</string>
     <string name="overlay_channel_description">Keeps your selected floating app bubbles active over other applications.</string>
     <string name="overlay_notification_title">Float Hub Overlay Active</string>
-    <string name="overlay_notification_text">Tap to manage floating app bubbles and active windows.</string>
+    <string name="overlay_notification_text">Drag any bubble to the bottom × to remove, or tap to float over your current app.</string>
     <string name="overlay_notification_stop">Stop</string>
 
     <!-- Content descriptions -->
@@ -22,10 +22,8 @@
     <string name="cd_favorite_toggle">Toggle favorite for %1$s</string>
     <string name="cd_bubble_toggle">Toggle floating bubble for %1$s</string>
     <string name="cd_remove_app">Remove %1$s from Float Hub</string>
-    <string name="cd_minimize_window">Minimize floating window</string>
-    <string name="cd_maximize_window">Maximize window</string>
-    <string name="cd_close_window">Close floating window control</string>
-    <string name="cd_drag_handle">Drag floating panel</string>
+    <string name="cd_resize_edge">Drag edge to resize floating window for %1$s</string>
+    <string name="cd_dismiss_bubble_zone">Drop floating bubble here to hide it</string>
     <string name="cd_clear_search">Clear search query</string>
 
     <!-- Launch & Status -->
@@ -44,5 +42,5 @@
     <string name="perm_visibility_title">Package Visibility (&lt;queries&gt;)</string>
     <string name="perm_visibility_reason">Uses standard Android launcher intent queries (no broad QUERY_ALL_PACKAGES permission) to list installed launchable apps and their original icons.</string>
     <string name="perm_freeform_title">Freeform Windows (OS Setting)</string>
-    <string name="perm_freeform_reason">Android controls whether arbitrary third-party apps can launch in resizable floating windows. Enable freeform windows in Developer Options if your device supports it.</string>
+    <string name="perm_freeform_reason">Enable Freeform Windows (and Force Activities to be Resizable) in Developer Options so Android keeps Chrome visible underneath when opening floating app bubbles.</string>
 </resources>

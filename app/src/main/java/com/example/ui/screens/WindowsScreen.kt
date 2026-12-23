@@ -1,7 +1,6 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,8 +29,6 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
@@ -40,7 +37,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -49,6 +45,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -62,6 +59,7 @@ import com.example.data.local.WindowSizePreset
 import com.example.data.system.DeviceCapabilities
 import com.example.ui.components.RealAppIcon
 import com.example.ui.components.StatusPill
+import com.example.ui.components.liquidGlass
 import com.example.ui.theme.LocalFloatHubColors
 import com.example.window.WindowSession
 
@@ -103,19 +101,21 @@ fun WindowsScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Windows & Compatibility",
+                        text = "Windows & HUD",
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = "Real task sessions, OS freeform inspection & permissions",
+                        text = "Freeform inspection, edge-resize bounds & permissions",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 IconButton(
                     onClick = onRefreshCapabilities,
-                    modifier = Modifier.testTag("windows_refresh_caps_button"),
+                    modifier = Modifier
+                        .liquidGlass(shape = RoundedCornerShape(14.dp))
+                        .testTag("windows_refresh_caps_button"),
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Refresh,
@@ -126,120 +126,98 @@ fun WindowsScreen(
             }
         }
 
-        // Honest Limitation & Capability Banner
+        // Liquid Glass Honest Limitation & Capability HUD
         item {
-            Card(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .border(
-                        1.dp,
-                        if (capabilities.isFreeformLikelyAvailable) {
-                            sem.ready.copy(alpha = 0.4f)
-                        } else {
-                            sem.warning.copy(alpha = 0.4f)
-                        },
-                        RoundedCornerShape(22.dp),
-                    ),
-                shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = if (capabilities.isFreeformLikelyAvailable) {
-                        sem.readyContainer.copy(alpha = 0.45f)
-                    } else {
-                        sem.warningContainer.copy(alpha = 0.45f)
-                    },
-                ),
+                    .liquidGlass(
+                        shape = RoundedCornerShape(24.dp),
+                        accentTint = if (capabilities.isFreeformLikelyAvailable) sem.ready else sem.warning,
+                        elevated = true,
+                    )
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = if (capabilities.isFreeformLikelyAvailable) {
-                                Icons.Outlined.CheckCircle
-                            } else {
-                                Icons.Rounded.WarningAmber
-                            },
-                            contentDescription = null,
-                            tint = if (capabilities.isFreeformLikelyAvailable) sem.ready else sem.warning,
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = capabilities.launchStrategySummary,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = if (capabilities.isFreeformLikelyAvailable) {
+                            Icons.Outlined.CheckCircle
+                        } else {
+                            Icons.Rounded.WarningAmber
+                        },
+                        contentDescription = null,
+                        tint = if (capabilities.isFreeformLikelyAvailable) sem.ready else sem.warning,
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = capabilities.honestLimitationSummary,
-                        style = MaterialTheme.typography.bodySmall,
+                        text = capabilities.launchStrategySummary,
+                        style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilledTonalButton(
-                            onClick = onOpenDevOptions,
-                            modifier = Modifier
-                                .height(48.dp)
-                                .testTag("open_dev_options_button"),
-                        ) {
-                            Icon(Icons.Outlined.DeveloperMode, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(stringResource(R.string.action_open_dev_options))
-                        }
-                    }
+                }
+                Text(
+                    text = capabilities.honestLimitationSummary,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                FilledTonalButton(
+                    onClick = onOpenDevOptions,
+                    modifier = Modifier
+                        .height(48.dp)
+                        .testTag("open_dev_options_button"),
+                ) {
+                    Icon(Icons.Outlined.DeveloperMode, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(stringResource(R.string.action_open_dev_options))
                 }
             }
         }
 
-        // Device Diagnostics Grid
+        // Device Diagnostics Glass Card
         item {
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer,
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp)),
+                    .liquidGlass(shape = RoundedCornerShape(22.dp))
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        text = "Device Freeform Capabilities",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    DiagnosticRow("Android Version", "${capabilities.androidVersion} (API ${capabilities.sdkInt})")
-                    DiagnosticRow("Device", "${capabilities.manufacturer} ${capabilities.model}")
-                    DiagnosticRow(
-                        "FEATURE_FREEFORM_WINDOW_MANAGEMENT",
-                        if (capabilities.hasFreeformFeature) "Present" else "Not declared",
-                        positive = capabilities.hasFreeformFeature,
-                    )
-                    DiagnosticRow(
-                        "Global: enable_freeform_support",
-                        if (capabilities.freeformSettingEnabled) "Enabled (1)" else "Disabled (0)",
-                        positive = capabilities.freeformSettingEnabled,
-                    )
-                    DiagnosticRow(
-                        "Global: force_resizable_activities",
-                        if (capabilities.forceResizableEnabled) "Enabled (1)" else "Disabled (0)",
-                        positive = capabilities.forceResizableEnabled,
-                    )
-                    DiagnosticRow(
-                        "Picture-in-Picture Support",
-                        if (capabilities.supportsPipFeature) "Yes" else "No",
-                        positive = capabilities.supportsPipFeature,
-                    )
-                    DiagnosticRow(
-                        "Display Bounds",
-                        "${capabilities.screenWidthPx}×${capabilities.screenHeightPx} px @ ${capabilities.densityDpi}dpi",
-                    )
-                    DiagnosticRow(
-                        "Memory / Recommended Bubbles",
-                        "${capabilities.availableRamMb} / ${capabilities.totalRamMb} MB (max ${capabilities.recommendedMaxActiveBubbles})",
-                    )
-                }
+                Text(
+                    text = "Device Freeform Capabilities",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                DiagnosticRow("Android Version", "${capabilities.androidVersion} (API ${capabilities.sdkInt})")
+                DiagnosticRow("Device", "${capabilities.manufacturer} ${capabilities.model}")
+                DiagnosticRow(
+                    "FEATURE_FREEFORM_WINDOW_MANAGEMENT",
+                    if (capabilities.hasFreeformFeature) "Present" else "Not declared",
+                    positive = capabilities.hasFreeformFeature,
+                )
+                DiagnosticRow(
+                    "Global: enable_freeform_support",
+                    if (capabilities.freeformSettingEnabled) "Enabled (1)" else "Disabled (0)",
+                    positive = capabilities.freeformSettingEnabled,
+                )
+                DiagnosticRow(
+                    "Global: force_resizable_activities",
+                    if (capabilities.forceResizableEnabled) "Enabled (1)" else "Disabled (0)",
+                    positive = capabilities.forceResizableEnabled,
+                )
+                DiagnosticRow(
+                    "Picture-in-Picture Support",
+                    if (capabilities.supportsPipFeature) "Yes" else "No",
+                    positive = capabilities.supportsPipFeature,
+                )
+                DiagnosticRow(
+                    "Display Bounds",
+                    "${capabilities.screenWidthPx}×${capabilities.screenHeightPx} px @ ${capabilities.densityDpi}dpi",
+                )
+                DiagnosticRow(
+                    "Memory / Recommended Bubbles",
+                    "${capabilities.availableRamMb} / ${capabilities.totalRamMb} MB (max ${capabilities.recommendedMaxActiveBubbles})",
+                )
             }
         }
 
@@ -257,7 +235,6 @@ fun WindowsScreen(
             )
         }
 
-        // Active Windows / Session Manager Header
         item {
             Text(
                 text = "Active Windows Manager (${activeSessions.count { it.isOpen }} open / ${activeSessions.size} tracked)",
@@ -268,27 +245,24 @@ fun WindowsScreen(
 
         if (selectedApps.isEmpty()) {
             item {
-                Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    modifier = Modifier.fillMaxWidth(),
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .liquidGlass(shape = RoundedCornerShape(18.dp))
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Row(
-                        modifier = Modifier.padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Info,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            text = "Add applications in the Library tab to track their floating toggle state, bounds, and resize presets here.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    Icon(
+                        imageVector = Icons.Rounded.Info,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = "Add apps in Library to track their floating state, bounds, and edge-resize corner grip here.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
         } else {
@@ -304,7 +278,6 @@ fun WindowsScreen(
             }
         }
 
-        // Permissions & Security Audit
         item {
             Text(
                 text = "Permissions & Security",
@@ -385,7 +358,7 @@ private fun DiagnosticRow(
             fontWeight = FontWeight.SemiBold,
         )
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+    HorizontalDivider(color = Color.White.copy(alpha = 0.08f))
 }
 
 @Composable
@@ -404,66 +377,64 @@ private fun ProofOfConceptCard(
     val appB = discoveredApps.firstOrNull { it.packageName == pocAppBPackage }
         ?: discoveredApps.drop(1).firstOrNull()
 
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f), RoundedCornerShape(20.dp)),
+            .liquidGlass(
+                shape = RoundedCornerShape(22.dp),
+                accentTint = MaterialTheme.colorScheme.primary,
+            )
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Outlined.Science,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp),
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "2-App Freeform Compatibility Test",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = Icons.Outlined.Science,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = "Pick two real installed apps to verify open → minimize → restore behavior on this exact device.",
-                style = MaterialTheme.typography.bodySmall,
+                text = "2-App Freeform Compatibility Test",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+        Text(
+            text = "Pick two real installed apps to verify floating launch over Chrome and corner edge-resizing on this device.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
+        if (appA != null) {
+            PocAppSelectorRow(
+                slotLabel = "App A",
+                selected = appA,
+                allApps = discoveredApps,
+                session = sessions[appA.packageName],
+                onSelect = onSelectA,
+                onTestLaunch = { onLaunchApp(appA.packageName, appA.label) },
+                onTestMinimize = { onMinimizeApp(appA.packageName, appA.label) },
+            )
+        }
+        if (appB != null) {
+            PocAppSelectorRow(
+                slotLabel = "App B",
+                selected = appB,
+                allApps = discoveredApps,
+                session = sessions[appB.packageName],
+                onSelect = onSelectB,
+                onTestLaunch = { onLaunchApp(appB.packageName, appB.label) },
+                onTestMinimize = { onMinimizeApp(appB.packageName, appB.label) },
+            )
+        }
+        if (appA == null) {
+            Text(
+                text = "Waiting for installed app scan to finish...",
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-
-            if (appA != null) {
-                PocAppSelectorRow(
-                    slotLabel = "App A",
-                    selected = appA,
-                    allApps = discoveredApps,
-                    session = sessions[appA.packageName],
-                    onSelect = onSelectA,
-                    onTestLaunch = { onLaunchApp(appA.packageName, appA.label) },
-                    onTestMinimize = { onMinimizeApp(appA.packageName, appA.label) },
-                )
-            }
-            if (appB != null) {
-                PocAppSelectorRow(
-                    slotLabel = "App B",
-                    selected = appB,
-                    allApps = discoveredApps,
-                    session = sessions[appB.packageName],
-                    onSelect = onSelectB,
-                    onTestLaunch = { onLaunchApp(appB.packageName, appB.label) },
-                    onTestMinimize = { onMinimizeApp(appB.packageName, appB.label) },
-                )
-            }
-            if (appA == null) {
-                Text(
-                    text = "Waiting for installed app scan to finish...",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
         }
     }
 }
@@ -483,7 +454,7 @@ private fun PocAppSelectorRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(14.dp))
+            .background(Color.White.copy(alpha = 0.06f), RoundedCornerShape(16.dp))
             .padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -560,124 +531,119 @@ private fun WindowSessionCard(
     onCloseControl: () -> Unit,
 ) {
     val sem = LocalFloatHubColors.current
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .border(
-                1.dp,
-                if (session.isOpen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-                RoundedCornerShape(20.dp),
+            .liquidGlass(
+                shape = RoundedCornerShape(22.dp),
+                accentTint = if (session.isOpen) MaterialTheme.colorScheme.primary else null,
+                elevated = session.isOpen,
             )
+            .padding(14.dp)
             .testTag("window_session_card_${session.packageName}"),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RealAppIcon(
-                    packageName = session.packageName,
-                    appLabel = session.appLabel,
-                    iconCache = iconCache,
-                    size = 42.dp,
-                    circular = true,
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = session.appLabel,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = "${session.strategy.label} · ${session.sizePreset.displayName} · Opens: ${session.openCount}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                StatusPill(
-                    text = session.state.displayLabel,
-                    dotColor = if (session.isOpen) MaterialTheme.colorScheme.primary else sem.ready,
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-
-            if (session.bounds != null) {
+            RealAppIcon(
+                packageName = session.packageName,
+                appLabel = session.appLabel,
+                iconCache = iconCache,
+                size = 42.dp,
+                circular = true,
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Saved bounds: [${session.bounds.left}, ${session.bounds.top}] → [${session.bounds.right}, ${session.bounds.bottom}] (${session.bounds.width()}×${session.bounds.height()} px)",
+                    text = session.appLabel,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = "${session.strategy.label} · ${session.sizePreset.displayName} · Opens: ${session.openCount}",
                     style = MaterialTheme.typography.labelSmall,
-                    color = sem.monoAccent,
-                )
-            }
-            if (session.lastNote.isNotEmpty()) {
-                Text(
-                    text = session.lastNote,
-                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            StatusPill(
+                text = session.state.displayLabel,
+                dotColor = if (session.isOpen) MaterialTheme.colorScheme.primary else sem.ready,
+                containerColor = Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            )
+        }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+        if (session.bounds != null) {
+            Text(
+                text = "Saved bounds: [${session.bounds.left}, ${session.bounds.top}] → [${session.bounds.right}, ${session.bounds.bottom}] (${session.bounds.width()}×${session.bounds.height()} px)",
+                style = MaterialTheme.typography.labelSmall,
+                color = sem.monoAccent,
+            )
+        }
+        if (session.lastNote.isNotEmpty()) {
+            Text(
+                text = session.lastNote,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Button(
+                onClick = onOpenOrRestore,
+                modifier = Modifier
+                    .weight(1f)
+                    .height(48.dp),
             ) {
-                Button(
-                    onClick = onOpenOrRestore,
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp),
-                ) {
-                    Icon(Icons.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(if (session.openCount > 0) "Restore" else "Open")
-                }
-                OutlinedButton(
-                    onClick = onMinimize,
-                    enabled = session.isOpen,
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp),
-                ) {
-                    Icon(Icons.Outlined.Minimize, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Minimize")
-                }
-                IconButton(onClick = onCloseControl) {
-                    Icon(
-                        imageVector = Icons.Rounded.Close,
-                        contentDescription = stringResource(R.string.cd_close_window),
-                    )
-                }
+                Icon(Icons.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(if (session.openCount > 0) "Restore" else "Open")
             }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            OutlinedButton(
+                onClick = onMinimize,
+                enabled = session.isOpen,
+                modifier = Modifier
+                    .weight(1f)
+                    .height(48.dp),
             ) {
-                WindowSizePreset.entries.forEach { preset ->
-                    val active = session.sizePreset == preset
-                    OutlinedButton(
-                        onClick = { onResizePreset(preset) },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp),
-                        contentPadding = PaddingValues(horizontal = 4.dp),
-                    ) {
-                        Text(
-                            text = preset.displayName,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                        )
-                    }
+                Icon(Icons.Outlined.Minimize, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.width(4.dp))
+                Text("Minimize")
+            }
+            IconButton(onClick = onCloseControl) {
+                Icon(
+                    imageVector = Icons.Rounded.Close,
+                    contentDescription = "Hide corner resize handle",
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            WindowSizePreset.entries.forEach { preset ->
+                val active = session.sizePreset == preset
+                OutlinedButton(
+                    onClick = { onResizePreset(preset) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp),
+                    contentPadding = PaddingValues(horizontal = 4.dp),
+                ) {
+                    Text(
+                        text = preset.displayName,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
                 }
             }
         }
@@ -694,47 +660,43 @@ private fun PermissionCard(
     testTag: String,
 ) {
     val sem = LocalFloatHubColors.current
-    Surface(
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
-            .testTag(testTag),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = if (granted) Icons.Outlined.CheckCircle else Icons.Outlined.Security,
-                contentDescription = null,
-                tint = if (granted) sem.ready else sem.warning,
-                modifier = Modifier.size(24.dp),
+            .liquidGlass(
+                shape = RoundedCornerShape(20.dp),
+                accentTint = if (granted) sem.ready else sem.warning,
             )
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = reason,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            if (!granted && actionLabel != null && onAction != null) {
-                Spacer(modifier = Modifier.width(8.dp))
-                FilledTonalButton(
-                    onClick = onAction,
-                    modifier = Modifier.height(48.dp),
-                ) {
-                    Text(actionLabel)
-                }
+            .padding(14.dp)
+            .testTag(testTag),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = if (granted) Icons.Outlined.CheckCircle else Icons.Outlined.Security,
+            contentDescription = null,
+            tint = if (granted) sem.ready else sem.warning,
+            modifier = Modifier.size(24.dp),
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = reason,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (!granted && actionLabel != null && onAction != null) {
+            Spacer(modifier = Modifier.width(8.dp))
+            FilledTonalButton(
+                onClick = onAction,
+                modifier = Modifier.height(48.dp),
+            ) {
+                Text(actionLabel)
             }
         }
     }

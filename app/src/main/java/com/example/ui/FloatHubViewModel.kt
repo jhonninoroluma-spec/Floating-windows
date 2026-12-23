@@ -215,7 +215,7 @@ class FloatHubViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun minimizeApp(packageName: String, appLabel: String) {
-        app.windowSessionManager.minimizeWindow(packageName, appLabel, returnToHome = false)
+        app.windowSessionManager.minimizeWindow(packageName, appLabel)
     }
 
     fun resizeApp(packageName: String, appLabel: String, preset: WindowSizePreset) {
@@ -223,7 +223,7 @@ class FloatHubViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun closeControlStrip(packageName: String) {
-        app.windowSessionManager.closeControlStrip(packageName)
+        app.windowSessionManager.dismissResizeHandle(packageName)
     }
 
     fun clearLastEvent() {

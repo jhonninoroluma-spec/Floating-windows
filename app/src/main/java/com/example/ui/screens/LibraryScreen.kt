@@ -1,6 +1,5 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,7 +32,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -50,6 +48,7 @@ import com.example.ui.LibraryFilter
 import com.example.ui.LibraryUiState
 import com.example.ui.components.CompatibilityBadge
 import com.example.ui.components.RealAppIcon
+import com.example.ui.components.liquidGlass
 import com.example.ui.theme.LocalFloatHubColors
 
 @Composable
@@ -68,7 +67,6 @@ fun LibraryScreen(
     val selectedByPkg = selectedApps.associateBy { it.packageName }
 
     Column(modifier = modifier.fillMaxSize()) {
-        // Header + Search
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -94,7 +92,9 @@ fun LibraryScreen(
                 }
                 IconButton(
                     onClick = onRefresh,
-                    modifier = Modifier.testTag("library_refresh_button"),
+                    modifier = Modifier
+                        .liquidGlass(shape = RoundedCornerShape(14.dp))
+                        .testTag("library_refresh_button"),
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Refresh,
@@ -123,9 +123,16 @@ fun LibraryScreen(
                     }
                 },
                 singleLine = true,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(18.dp),
+                colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
+                    unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
+                    focusedContainerColor = androidx.compose.ui.graphics.Color.Transparent,
+                    unfocusedContainerColor = androidx.compose.ui.graphics.Color.Transparent,
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
+                    .liquidGlass(shape = RoundedCornerShape(18.dp))
                     .testTag("library_search_input"),
             )
 
@@ -231,107 +238,96 @@ private fun InstalledAppRow(
     val sem = LocalFloatHubColors.current
     val isAdded = selectedEntity != null
 
-    Surface(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .border(
-                width = 1.dp,
-                color = if (isAdded) {
-                    MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
-                } else {
-                    MaterialTheme.colorScheme.outlineVariant
-                },
-                shape = RoundedCornerShape(18.dp),
+            .liquidGlass(
+                shape = RoundedCornerShape(20.dp),
+                accentTint = if (isAdded) MaterialTheme.colorScheme.primary else null,
+                elevated = isAdded,
             )
+            .padding(horizontal = 12.dp, vertical = 10.dp)
             .testTag("library_app_row_${info.packageName}"),
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        RealAppIcon(
+            packageName = info.packageName,
+            appLabel = info.label,
+            iconCache = iconCache,
+            size = 46.dp,
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
-            RealAppIcon(
-                packageName = info.packageName,
-                appLabel = info.label,
-                iconCache = iconCache,
-                size = 46.dp,
+            Text(
+                text = info.label,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
+            Text(
+                text = "${info.packageName} · v${info.versionName}",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
+                CompatibilityBadge(status = info.compatibilityStatus)
                 Text(
-                    text = info.label,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = "${info.packageName} · v${info.versionName}",
+                    text = info.resizeModeLabel,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    CompatibilityBadge(status = info.compatibilityStatus)
-                    Text(
-                        text = info.resizeModeLabel,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
             }
+        }
 
-            if (isAdded) {
-                IconButton(
-                    onClick = onToggleFavorite,
-                    modifier = Modifier.testTag("library_fav_${info.packageName}"),
-                ) {
-                    Icon(
-                        imageVector = if (selectedEntity.isFavorite) Icons.Rounded.Star else Icons.Outlined.StarOutline,
-                        contentDescription = stringResource(R.string.cd_favorite_toggle, info.label),
-                        tint = if (selectedEntity.isFavorite) sem.warning else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-            }
-
-            FilledTonalIconButton(
-                onClick = onToggleSelect,
-                colors = IconButtonDefaults.filledTonalIconButtonColors(
-                    containerColor = if (isAdded) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.surfaceContainerHigh
-                    },
-                    contentColor = if (isAdded) {
-                        MaterialTheme.colorScheme.onPrimary
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                    },
-                ),
-                modifier = Modifier.testTag("library_toggle_${info.packageName}"),
+        if (isAdded) {
+            IconButton(
+                onClick = onToggleFavorite,
+                modifier = Modifier.testTag("library_fav_${info.packageName}"),
             ) {
                 Icon(
-                    imageVector = if (isAdded) Icons.Rounded.Check else Icons.Outlined.Add,
-                    contentDescription = if (isAdded) {
-                        stringResource(R.string.cd_remove_app, info.label)
-                    } else {
-                        stringResource(R.string.cd_add_apps)
-                    },
+                    imageVector = if (selectedEntity.isFavorite) Icons.Rounded.Star else Icons.Outlined.StarOutline,
+                    contentDescription = stringResource(R.string.cd_favorite_toggle, info.label),
+                    tint = if (selectedEntity.isFavorite) sem.warning else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
                 )
             }
+        }
+
+        FilledTonalIconButton(
+            onClick = onToggleSelect,
+            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                containerColor = if (isAdded) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerHigh
+                },
+                contentColor = if (isAdded) {
+                    MaterialTheme.colorScheme.onPrimary
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
+            ),
+            modifier = Modifier.testTag("library_toggle_${info.packageName}"),
+        ) {
+            Icon(
+                imageVector = if (isAdded) Icons.Rounded.Check else Icons.Outlined.Add,
+                contentDescription = if (isAdded) {
+                    stringResource(R.string.cd_remove_app, info.label)
+                } else {
+                    stringResource(R.string.cd_add_apps)
+                },
+            )
         }
     }
 }
